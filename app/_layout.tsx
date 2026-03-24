@@ -1,25 +1,48 @@
+// ============================================
+// DonApp — Root Layout
+// ============================================
+
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DarkTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
+import { Platform, View } from 'react-native';
 import 'react-native-reanimated';
-
-import { useColorScheme } from '@/components/useColorScheme';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { STRIPE_PUBLISHABLE_KEY } from '../lib/constants';
+import { StripeProvider } from '../lib/stripe';
+import { Colors } from '../lib/theme';
 
 export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
+    ErrorBoundary
 } from 'expo-router';
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
   initialRouteName: '(tabs)',
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+const DonAppTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: Colors.primary,
+    background: Colors.background,
+    card: Colors.surface,
+    text: Colors.text,
+    border: Colors.border,
+    notification: Colors.error,
+  },
+};
+
+// On web, GestureHandlerRootView intercepts all pointer events and breaks clicks.
+// Use a plain View wrapper on web instead.
+const RootWrapper = Platform.OS === 'web'
+  ? ({ children, style }: { children: React.ReactNode; style: any }) => <View style={style}>{children}</View>
+  : GestureHandlerRootView;
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -27,7 +50,6 @@ export default function RootLayout() {
     ...FontAwesome.font,
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
     if (error) throw error;
   }, [error]);
@@ -46,14 +68,25 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <RootWrapper style={{ flex: 1, height: '100%' }}>
+      <StripeProvider publishableKey={STRIPE_PUBLISHABLE_KEY}>
+        <ThemeProvider value={DonAppTheme}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="login"
+              options={{ animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen
+              name="register"
+              options={{ animation: 'slide_from_bottom' }}
+            />
+            <Stack.Screen name="donate/[campaignId]" />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+        </ThemeProvider>
+      </StripeProvider>
+    </RootWrapper>
   );
 }

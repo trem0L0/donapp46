@@ -1,59 +1,97 @@
+// ============================================
+// DonApp — Tab Layout (Dark Theme, Role-Based)
+// ============================================
+
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
 import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Platform } from 'react-native';
+import { Colors, Shadows } from '../../lib/theme';
+import { useAuthStore } from '../../store/authStore';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
 function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
+  name: React.ComponentProps<typeof Ionicons>['name'];
   color: string;
 }) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
+  return <Ionicons size={24} style={{ marginBottom: -2 }} {...props} />;
 }
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const user = useAuthStore((s) => s.user);
+  const isAssociation = user?.role === 'association';
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.textMuted,
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: Colors.surface,
+          borderTopWidth: 0,
+          height: Platform.OS === 'ios' ? 88 : (Platform.OS === 'web' ? 70 : 64),
+          paddingBottom: Platform.OS === 'ios' ? 28 : (Platform.OS === 'web' ? 24 : 8),
+          paddingTop: 8,
+          ...Shadows.sm,
+          ...(Platform.OS === 'web' ? { 
+            position: 'fixed' as any, 
+            bottom: 0, 
+            left: 0, 
+            right: 0,
+            boxShadow: '0 -4px 12px rgba(0,0,0,0.05)'
+          } : {}),
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600' as const,
+        },
       }}>
       <Tabs.Screen
-        name="index"
+        name="scan"
         options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
+          title: 'Scanner',
+          tabBarIcon: ({ color }) => <TabBarIcon name="scan-outline" color={color} />,
+          // Hide for associations
+          href: isAssociation ? null : undefined,
         }}
       />
       <Tabs.Screen
-        name="two"
+        name="history"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
+          title: 'Mes dons',
+          tabBarIcon: ({ color }) => <TabBarIcon name="receipt-outline" color={color} />,
+          // Hide for associations
+          href: isAssociation ? null : undefined,
         }}
       />
+      <Tabs.Screen
+        name="dashboard"
+        options={{
+          title: 'Dashboard',
+          tabBarIcon: ({ color }) => <TabBarIcon name="bar-chart-outline" color={color} />,
+          // Only show for associations
+          href: isAssociation ? undefined : null,
+        }}
+      />
+      <Tabs.Screen
+        name="campaigns"
+        options={{
+          title: 'Campagnes',
+          tabBarIcon: ({ color }) => <TabBarIcon name="megaphone-outline" color={color} />,
+          // Only show for associations
+          href: isAssociation ? undefined : null,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profil',
+          tabBarIcon: ({ color }) => <TabBarIcon name="person-outline" color={color} />,
+        }}
+      />
+      {/* Hide template screens that still exist */}
+      <Tabs.Screen name="index" options={{ href: null }} />
+      <Tabs.Screen name="two" options={{ href: null }} />
     </Tabs>
   );
 }

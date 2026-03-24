@@ -28,6 +28,11 @@ export default function Root({ children }: { children: React.ReactNode }) {
 }
 
 const responsiveBackground = `
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
 body {
   background-color: #fff;
 }
