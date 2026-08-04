@@ -1,33 +1,53 @@
 {
   "expo": {
-    "name": "donapp_46",
-    "slug": "donapp_46",
+    "name": "DonApp",
+    "slug": "donapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "donapp46",
+    "scheme": "donapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#6C5CE7"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.donapp.mobile",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "DonApp needs camera access to scan QR codes for donations.",
+        "NSFaceIDUsageDescription": "DonApp uses Face ID to secure your account.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "entitlements": {
+        "com.apple.developer.in-app-payments": ["merchant.com.donapp"]
+      },
+      "associatedDomains": ["applinks:donapp.fr"]
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#6C5CE7"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.donapp.mobile",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA",
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "browserslist": ["> 0.25%", "not dead"]
     },
     "plugins": [
       "expo-router",
@@ -37,10 +57,21 @@
           "merchantIdentifier": "merchant.com.donapp",
           "enableGooglePay": true
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow DonApp to access your camera for scanning QR codes."
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "your-project-id-here"
+      }
     }
   }
 }

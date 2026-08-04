@@ -10,8 +10,8 @@ import {
     TextInput,
     View
 } from 'react-native';
-import { CURRENCY_SYMBOL, DEFAULT_AMOUNTS, MAX_DONATION_AMOUNT, MIN_DONATION_AMOUNT } from '../lib/constants';
-import { formatAmount, formatDeductionMessage } from '../lib/formatters';
+import { CURRENCY_SYMBOL, DEFAULT_AMOUNTS, MAX_DONATION_AMOUNT, MIN_DONATION_AMOUNT, IMPACT_MESSAGES } from '../lib/constants';
+import { formatAmount, formatDeductionMessage, getImpactMessage } from '../lib/formatters';
 import { BorderRadius, Colors, Fonts, Shadows, Spacing } from '../lib/theme';
 
 interface AmountSelectorProps {
@@ -19,6 +19,7 @@ interface AmountSelectorProps {
   selectedAmount: number | null;
   onAmountSelect: (amount: number) => void;
   showDeduction?: boolean;
+  showImpact?: boolean;
   testID?: string;
 }
 
@@ -27,6 +28,7 @@ export default function AmountSelector({
   selectedAmount,
   onAmountSelect,
   showDeduction = true,
+  showImpact = true,
   testID,
 }: AmountSelectorProps) {
   const [customMode, setCustomMode] = useState(false);
@@ -56,6 +58,9 @@ export default function AmountSelector({
 
   const isSelected = (amount: number) =>
     !customMode && selectedAmount === amount;
+
+  // Get impact message for selected amount
+  const impactMessage = showImpact && selectedAmount ? getImpactMessage(selectedAmount) : null;
 
   return (
     <View style={styles.container} testID={testID}>
@@ -112,8 +117,15 @@ export default function AmountSelector({
         )}
       </Pressable>
 
+      {/* Impact message - shown first for better UX */}
+      {showImpact && impactMessage && (
+        <View style={styles.impactContainer}>
+          <Text style={styles.impactText}>{impactMessage}</Text>
+        </View>
+      )}
+
       {/* Fiscal deduction info */}
-      {showDeduction && (selectedAmount ?? 0) > 0 && (
+      {showDeduction && (selectedAmount ?? 0) > 0 && !impactMessage && (
         <View style={styles.deductionContainer}>
           <Text style={styles.deductionIcon}>🏛️</Text>
           <Text style={styles.deductionText}>
@@ -207,6 +219,22 @@ const styles = StyleSheet.create({
     color: Colors.accent,
     marginLeft: Spacing.xs,
   },
+  impactContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(76, 175, 80, 0.15)',
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: 'rgba(76, 175, 80, 0.3)',
+    marginTop: Spacing.sm,
+  },
+  impactText: {
+    fontSize: Fonts.base,
+    color: Colors.success,
+    flex: 1,
+    fontWeight: Fonts.medium,
+  },
   deductionContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,6 +243,7 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: 'rgba(108, 92, 231, 0.2)',
+    marginTop: Spacing.sm,
   },
   deductionIcon: {
     fontSize: 18,

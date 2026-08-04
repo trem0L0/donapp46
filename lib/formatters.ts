@@ -2,7 +2,7 @@
 // DonApp — Formatting Utilities
 // ============================================
 
-import { CURRENCY_SYMBOL, FISCAL_DEDUCTION_RATE } from './constants';
+import { CURRENCY_SYMBOL, FISCAL_DEDUCTION_RATE, IMPACT_MESSAGES } from './constants';
 
 /**
  * Format amount in euros
@@ -158,4 +158,21 @@ export function amountInWords(amount: number): string {
 export function truncate(text: string, maxLength: number): string {
     if (text.length <= maxLength) return text;
     return text.slice(0, maxLength - 3) + '...';
+}
+
+/**
+ * Get impact message for a donation amount
+ */
+export function getImpactMessage(amount: number): string | null {
+  const exactMatch = IMPACT_MESSAGES[amount];
+  if (exactMatch) return exactMatch;
+  
+  // Find closest lower amount
+  const amounts = Object.keys(IMPACT_MESSAGES).map(Number).sort((a, b) => b - a);
+  for (const threshold of amounts) {
+    if (amount >= threshold) {
+      return IMPACT_MESSAGES[threshold];
+    }
+  }
+  return null;
 }
